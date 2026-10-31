@@ -1,395 +1,179 @@
-# 🚀 Product Hunt RAG Analyzer
+# HuntRAG
 
-AI-powered competitive intelligence tool for Product Hunt products using Retrieval-Augmented Generation (RAG).
+**Product Hunt competitive intelligence powered by retrieval-augmented generation.** HuntRAG turns a product concept into a structured view of relevant products, user feedback, feature opportunities, and market positioning.
 
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.28+-FF4B4B.svg)](https://streamlit.io/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688.svg)](https://fastapi.tiangolo.com/)
+The project combines a local Product Hunt dataset, semantic search over product and review indexes, sentiment and feature analysis, and LLM-generated synthesis. It exposes the analysis pipeline through a FastAPI service, a Streamlit interface, and a command-line tool.
 
-## 📋 Overview
+![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![FAISS](https://img.shields.io/badge/Retrieval-FAISS-00599C)
 
-Product Hunt RAG Analyzer helps entrepreneurs and product managers understand the competitive landscape by analyzing Product Hunt products and their reviews. Simply describe your product idea, and the system will:
+## Why HuntRAG
 
-- **Identify Competitors**: Find similar products using semantic search with FAISS vector indices
-- **Analyze Sentiment**: Understand user sentiment from reviews using transformer-based NLP
-- **Extract Feature Gaps**: Discover missing features and opportunities from user feedback
-- **Generate Insights**: Create comprehensive competitive intelligence reports using LLM (Groq API)
-- **Provide Recommendations**: Get actionable market positioning and differentiation strategies
+Product teams often need a fast way to understand the competitive landscape behind a new idea. HuntRAG brings product metadata and review evidence into one workflow so that a team can explore:
 
-## ✨ Features
+- Which existing products are closest to an idea
+- What users praise or struggle with in competitor reviews
+- Which feature requests and unmet needs recur in the available feedback
+- How products position themselves and where differentiation may exist
 
-| Feature | Description |
-|---------|-------------|
-| 🔍 **Semantic Search** | FAISS-powered vector similarity search for competitor identification |
-| 💬 **Sentiment Analysis** | RoBERTa-based sentiment analysis with aspect extraction |
-| 📊 **Feature Analysis** | Automated feature gap detection and prioritization |
-| 🤖 **LLM Generation** | Groq API integration for intelligent insights generation |
-| 📈 **Market Positioning** | Competitive landscape analysis and saturation detection |
-| 📄 **Report Generation** | Export reports in JSON, Markdown, or PDF formats |
-| 🌐 **REST API** | FastAPI backend with OpenAPI documentation |
-| 🖥️ **Web Interface** | Streamlit-based interactive dashboard |
-| ⚡ **CLI Tool** | Command-line interface for automation and scripting |
+The system is designed to support early product discovery. Its findings depend on the available dataset and should be treated as decision support, not as a substitute for primary market research.
 
-## 🏗️ Architecture
+## What it does
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        User Interfaces                          │
-├─────────────────┬─────────────────────┬─────────────────────────┤
-│  Streamlit UI   │     FastAPI REST    │         CLI             │
-│  (streamlit_app)│     (src/api)       │      (src/cli.py)       │
-└────────┬────────┴──────────┬──────────┴────────────┬────────────┘
-         │                   │                       │
-         └───────────────────┼───────────────────────┘
-                             ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Analysis Pipeline (src/main.py)              │
-├─────────────────────────────────────────────────────────────────┤
-│  Stage 1: Competitor Identification                             │
-│  Stage 2: Review Retrieval & Analysis                           │
-│  Stage 3: LLM Generation                                        │
-│  Stage 4: Report Generation                                     │
-└─────────────────────────────────────────────────────────────────┘
-                             │
-         ┌───────────────────┼───────────────────────┐
-         ▼                   ▼                       ▼
-┌─────────────────┐ ┌─────────────────┐ ┌─────────────────────────┐
-│   Embeddings    │ │    Sentiment    │ │    Feature Analysis     │
-│  (MiniLM-L6)    │ │   (RoBERTa)     │ │  (Gap Detection)        │
-└─────────────────┘ └─────────────────┘ └─────────────────────────┘
-         │                   │                       │
-         └───────────────────┼───────────────────────┘
-                             ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    FAISS Vector Storage                         │
-│              (Products Index + Reviews Index)                   │
-└─────────────────────────────────────────────────────────────────┘
-```
+| Capability | How it works |
+| --- | --- |
+| Competitor discovery | Embeds product ideas and product descriptions, then retrieves similar products with FAISS. |
+| Review retrieval | Searches indexed Product Hunt reviews related to the selected competitors and idea. |
+| Sentiment analysis | Applies a configurable transformer classifier to retrieved feedback. |
+| Feature and gap analysis | Extracts feature themes and prioritizes opportunities from product information and user feedback. |
+| Market positioning | Summarizes competitive positioning and differentiators across the retrieved products. |
+| LLM synthesis | Uses the Groq API to turn retrieved context and analysis into structured competitive intelligence. |
+| Multiple ways to use it | Provides a FastAPI backend, Streamlit frontend, and CLI for indexing, analysis, statistics, and evaluation. |
+| Report output | Supports JSON and Markdown reports, with optional PDF export. |
 
-## 🚀 Quick Start
+## Analysis flow
+
+    Product idea
+        ↓
+    Text preprocessing and sentence embeddings
+        ↓
+    Product FAISS index → similar products
+        ↓
+    Review FAISS index → relevant feedback
+        ↓
+    Sentiment, feature, and positioning analysis
+        ↓
+    Groq LLM synthesis
+        ↓
+    Competitive analysis report
+        ├── FastAPI
+        ├── Streamlit
+        └── CLI
+
+The default embedding model is `all-MiniLM-L6-v2`; the default sentiment model is `cardiffnlp/twitter-roberta-base-sentiment-latest`. Both are configured in `config/default_config.yaml`. Model weights are downloaded by their respective libraries when first needed.
+
+## Technology
+
+| Layer | Technologies |
+| --- | --- |
+| Language and API | Python, FastAPI, Pydantic, Uvicorn |
+| User interface | Streamlit |
+| Retrieval | Sentence Transformers, NumPy, FAISS |
+| NLP | PyTorch, Hugging Face Transformers, scikit-learn |
+| Generation | Groq API; default model configured as `llama-3.3-70b-versatile` |
+| Data and configuration | JSONL, YAML, local FAISS indexes |
+
+## Getting started
 
 ### Prerequisites
 
-- Python 3.9 or higher
-- [Groq API Key](https://console.groq.com/) (free tier available)
+- Python 3.9 or newer
+- A Groq API key for LLM-generated analysis
+- Enough local disk and memory for the embedding and sentiment models
 
-### Installation
+### Install
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/product-hunt-rag-analyzer.git
-   cd product-hunt-rag-analyzer
-   ```
+Create and activate a virtual environment, then install the declared packages and the backend dependencies used by the source code:
 
-2. **Create virtual environment**
-   ```bash
-   python -m venv .venv
-   
-   # Windows
-   .venv\Scripts\activate
-   
-   # Linux/macOS
-   source .venv/bin/activate
-   ```
+    python -m venv .venv
+    # Windows PowerShell
+    .\.venv\Scripts\Activate.ps1
+    # macOS or Linux
+    source .venv/bin/activate
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements.txt
+    python -m pip install numpy faiss-cpu sentence-transformers torch transformers scikit-learn fastapi uvicorn python-dotenv PyYAML groq rich psutil reportlab
 
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+**Dependency note:** the current `requirements.txt` does not declare all dependencies imported by the backend, CLI, and evaluation modules. The additional install command above covers those imports. PyTorch and FAISS installation can vary by operating system and hardware; choose the appropriate PyTorch build for your environment when needed.
 
-4. **Configure environment**
-   ```bash
-   # Copy example environment file
-   cp .env.example .env
-   
-   # Edit .env and add your Groq API key
-   # GROQ_API_KEY=your_api_key_here
-   ```
+Set `GROQ_API_KEY` in your environment before running an analysis. The Streamlit client uses `BACKEND_URL` for the API address and defaults to `http://localhost:8000`.
 
-5. **Build FAISS indices** (required before first use)
-   ```bash
-   python -m src.cli build-index --dataset-path dataset --output-dir data/indices
-   ```
+### Build the local indexes
 
-### Running the Application
+The repository includes sample product and review data under `dataset/`. Build the FAISS indexes before starting the API or running an analysis:
 
-#### Option 1: Web Interface (Streamlit)
-```bash
-streamlit run streamlit_app/app.py
-```
-Access at: http://localhost:8501
+    python -m src.cli build-index --dataset-path dataset --index-type flat
 
-#### Option 2: REST API (FastAPI)
-```bash
-python -m src.cli serve --host 0.0.0.0 --port 8000
-```
-- API: http://localhost:8000
-- Docs: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
+By default, generated index files are written under `data/indices`, as configured in `config/default_config.yaml`. The generated data directory is ignored by Git and is not included in the repository.
 
-#### Option 3: Command Line
-```bash
-python -m src.cli analyze \
-    --product-idea "A task management app with AI-powered prioritization" \
-    --max-competitors 5 \
-    --output-format json \
-    --output-file report.json
-```
+### Start the API
 
-## 📖 Usage
+    python -m src.cli serve --host 127.0.0.1 --port 8000
 
-### CLI Commands
+FastAPI's interactive documentation is available at `http://127.0.0.1:8000/docs`; ReDoc is at `http://127.0.0.1:8000/redoc`.
 
-| Command | Description |
-|---------|-------------|
-| `build-index` | Build FAISS indices from Product Hunt dataset |
-| `analyze` | Run competitive analysis for a product idea |
-| `stats` | Display dataset statistics from indices |
-| `serve` | Start FastAPI web service |
-| `evaluate` | Run system evaluation and validation |
+### Start the Streamlit app
 
-#### Examples
+In a second terminal, from the repository root:
 
-```bash
-# Build indices with IVF index type for large datasets
-python -m src.cli build-index \
-    --dataset-path dataset \
-    --output-dir data/indices \
-    --index-type ivf
+    streamlit run streamlit_app/app.py --server.port 8501
 
-# Run analysis with custom competitor count
-python -m src.cli analyze \
-    --product-idea "An AI-powered code review tool for developers" \
-    --max-competitors 10 \
-    --output-format markdown \
-    --output-file analysis_report.md
+Open `http://localhost:8501`. Confirm that the API is running and that `BACKEND_URL` points to it.
 
-# View dataset statistics
-python -m src.cli stats --indices-dir data/indices
+### Run an analysis from the CLI
 
-# Run full system evaluation
-python -m src.cli evaluate --eval-type full --output-format html
-```
+After building the indexes and setting `GROQ_API_KEY`:
 
-### API Endpoints
+    python -m src.cli analyze --product-idea "An AI scheduling assistant for small teams" --max-competitors 5 --output-format markdown
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/health` | Health check |
-| `GET` | `/stats` | Dataset statistics |
-| `POST` | `/analyze` | Submit analysis request |
-| `GET` | `/analysis/{id}` | Get analysis results |
+The CLI also provides `build-index`, `stats`, `serve`, and `evaluate` commands. Run `python -m src.cli --help` for options.
 
-#### Example API Request
+## API overview
 
-```bash
-curl -X POST "http://localhost:8000/analyze" \
-    -H "Content-Type: application/json" \
-    -d '{
-        "product_idea": "A collaborative whiteboard for remote teams",
-        "max_competitors": 5,
-        "output_format": "json"
-    }'
-```
+The API is versioned under `/api/v1` and includes:
 
-## 📁 Project Structure
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/health` | Report API and pipeline health. |
+| GET | `/api/v1/dataset/stats` | Return dataset and index statistics. |
+| GET | `/api/v1/metrics` | Return collected runtime metrics. |
+| POST | `/api/v1/analyze` | Analyze a product idea and return a report. |
+| GET | `/api/v1/analyze/{analysis_id}` | Retrieve a cached analysis result. |
+| POST | `/api/v1/feature-gaps/analyze` | Analyze gaps for a product using available feedback. |
+| POST | `/api/v1/feature-gaps/analyze-with-reviews` | Analyze feature gaps from caller-provided reviews. |
+| POST | `/api/v1/index/rebuild` | Rebuild product and review indexes from supplied data. |
 
-```
-product-hunt-rag-analyzer/
-├── config/
-│   └── default_config.yaml     # Application configuration
-├── data/
-│   ├── indices/                # FAISS vector indices
-│   ├── processed/              # Processed data files
-│   └── raw/                    # Raw data files
-├── dataset/
-│   ├── products.jsonl          # Product Hunt products
-│   ├── reviews.jsonl           # Product reviews
-│   └── evaluation/             # Evaluation datasets
-├── logs/                       # Application logs
-├── src/
-│   ├── api/                    # FastAPI REST API
-│   │   ├── app.py              # FastAPI application
-│   │   ├── models.py           # Pydantic models
-│   │   └── routers/            # API route handlers
-│   ├── evaluation/             # Evaluation framework
-│   │   ├── metrics.py          # Evaluation metrics
-│   │   ├── runner.py           # Evaluation runner
-│   │   └── validation.py       # Validation utilities
-│   ├── modules/                # Core analysis modules
-│   │   ├── embeddings.py       # Embedding generation
-│   │   ├── feature_analysis.py # Feature extraction
-│   │   ├── llm_generation.py   # LLM integration
-│   │   ├── positioning_analysis.py # Market positioning
-│   │   ├── preprocessing.py    # Text preprocessing
-│   │   ├── rag_retrieval.py    # RAG retrieval logic
-│   │   ├── report_generation.py # Report generation
-│   │   ├── sentiment.py        # Sentiment analysis
-│   │   └── vector_storage.py   # FAISS index management
-│   ├── utils/                  # Utility modules
-│   │   ├── config.py           # Configuration management
-│   │   ├── dataset_loader.py   # Dataset loading
-│   │   ├── index_builder.py    # Index building utilities
-│   │   ├── logger.py           # Logging utilities
-│   │   └── rate_limiter.py     # API rate limiting
-│   ├── cli.py                  # Command-line interface
-│   └── main.py                 # Main analysis pipeline
-├── streamlit_app/              # Streamlit web interface
-│   ├── app.py                  # Main Streamlit app
-│   ├── components/             # UI components
-│   ├── pages/                  # Multi-page app pages
-│   └── utils/                  # Frontend utilities
-├── .env.example                # Environment variables template
-├── Makefile                    # Build automation
-├── requirements.txt            # Python dependencies
-└── setup.py                    # Package setup
-```
+Example analysis request:
 
-## ⚙️ Configuration
+    curl -X POST http://127.0.0.1:8000/api/v1/analyze -H "Content-Type: application/json" -d "{\"product_idea\":\"An AI scheduling assistant for small teams\",\"max_competitors\":5}"
 
-Configuration is managed via `config/default_config.yaml`. Key settings:
+## Data and evaluation
 
-```yaml
-# Model Configuration
-models:
-  embedding:
-    name: "all-MiniLM-L6-v2"    # Sentence transformer model
-    device: "cpu"                # cpu or cuda
-  
-  sentiment:
-    name: "cardiffnlp/twitter-roberta-base-sentiment-latest"
-    
-  llm:
-    provider: "groq"
-    model: "llama-3.3-70b-versatile"
-    temperature: 0.7
-    max_tokens: 3000
+- `dataset/products.jsonl` contains product metadata used for product retrieval.
+- `dataset/reviews.jsonl` contains review text and product references used for feedback retrieval.
+- `dataset/evaluation/` includes benchmark queries, sentiment-labeled reviews, and feature-gap reference data.
+- `src/evaluation/` contains evaluation runners, validation logic, metrics, and report generation.
 
-# Retrieval Configuration
-retrieval:
-  max_competitors: 5
-  reviews_per_competitor: 10
-  min_similarity_threshold: 0.5
+The evaluation dataset documentation identifies class imbalance in the sentiment labels. Consider that imbalance when interpreting sentiment metrics or using the labels to compare model changes.
 
-# FAISS Index Configuration
-storage:
-  faiss:
-    index_type: "flat"          # flat, ivf, or hnsw
-```
+## Repository layout
 
-### Environment Variables
+    config/                 Default model, retrieval, storage, and API settings
+    dataset/                 Product, review, and evaluation JSONL/JSON data
+    src/api/                 FastAPI application, request models, and routers
+    src/evaluation/          Evaluation runners, metrics, and report generation
+    src/modules/             Ingestion, embeddings, retrieval, analysis, and reports
+    src/utils/               Configuration, logging, dataset, and index helpers
+    streamlit_app/           Streamlit interface and API client
+    Modelfile                Ollama model configuration for an optional local model
+    ProductHunt_RAG_Finetuning.ipynb  Fine-tuning experiment notebook
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `GROQ_API_KEY` | Groq API key for LLM | Required |
-| `FASTAPI_HOST` | API server host | `0.0.0.0` |
-| `FASTAPI_PORT` | API server port | `8000` |
-| `LOG_LEVEL` | Logging level | `INFO` |
-| `INDICES_DIR` | FAISS indices directory | `./data/indices` |
+## Configuration
 
-## 🧪 Testing
+Update `config/default_config.yaml` to change embedding and sentiment models, the Groq model, FAISS settings, retrieval limits, logging, and local storage paths. Keep API keys in environment variables rather than committing secrets.
 
-```bash
-# Run all tests with coverage
-pytest tests/ -v --cov=src --cov-report=html
+The current runtime uses Groq for LLM generation. The included `Modelfile` references a GGUF model under `gguf_models/`, but that model file is not included; the Modelfile and fine-tuning notebook are separate experimentation artifacts and are not the active provider path used by the API and CLI.
 
-# Run specific test module
-pytest tests/test_embeddings.py -v
+## Current scope and limitations
 
-# Run with verbose output
-make test
-```
+- The default workflow analyzes the bundled or user-provided local dataset; it does not automatically keep a live Product Hunt corpus synchronized.
+- Indexes must be built locally and are not committed.
+- LLM analysis requires a working Groq API key and network access to the provider.
+- Generated insights inherit the coverage and quality of the source data and the behavior of the configured models.
+- The dependency manifest needs to be reconciled with backend imports to make a fresh environment reproducible with a single install command.
 
-## 📊 Evaluation
+## License
 
-The system includes a comprehensive evaluation framework:
-
-```bash
-# Full system evaluation
-python -m src.cli evaluate --eval-type full --output-format html
-
-# Retrieval quality evaluation
-python -m src.cli evaluate --eval-type retrieval
-
-# Sentiment analysis evaluation
-python -m src.cli evaluate --eval-type sentiment
-
-# Feature gap detection evaluation
-python -m src.cli evaluate --eval-type feature_gaps
-```
-
-## 🛠️ Development
-
-### Using Makefile
-
-```bash
-make help          # Show available commands
-make install       # Install dependencies
-make setup         # Set up environment
-make build-index   # Build FAISS indices
-make run-api       # Start FastAPI server
-make run-cli       # Run CLI example
-make test          # Run tests
-make clean         # Clean generated files
-make quickstart    # Full setup + build indices
-```
-
-### Code Quality
-
-```bash
-# Format code
-make format
-
-# Lint code
-make lint
-
-# Type checking
-make type-check
-```
-
-## 🔧 Troubleshooting
-
-### Common Issues
-
-**1. FAISS indices not found**
-```bash
-# Build indices first
-python -m src.cli build-index --dataset-path dataset --output-dir data/indices
-```
-
-**2. Groq API connection error**
-- Verify your API key in `.env`
-- Check internet connectivity
-- Ensure API key has sufficient quota
-
-**3. Out of memory during embedding generation**
-- Reduce batch size in config: `processing.embedding_batch_size: 16`
-- Use CPU instead of GPU: `models.embedding.device: "cpu"`
-
-**4. Slow analysis performance**
-- Use IVF or HNSW index types for large datasets
-- Enable GPU acceleration if available
-- Reduce `reviews_per_competitor` in config
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📬 Contact
-
-For questions or feedback, please open an issue on GitHub.
-
----
-
-Built with ❤️ using Python, FastAPI, Streamlit, and Groq
+No `LICENSE` file is included, so reuse and redistribution terms are not specified in this repository.
